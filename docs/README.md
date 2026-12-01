@@ -27,6 +27,12 @@ Start with the [root README](../README.md) for setup and the ERP loop, and [AGEN
 | [`docs/adr/`](adr/README.md) | This directory records decisions for djangoerp that are hard to reverse: the stack, data model, security model, public interfaces, and any relaxation of a gate. |
 | [`docs/amendments/`](amendments/README.md) | The append-only log of numbered amendments to the djangoerp constitution, with their status. |
 
+### `docs/plan/`
+
+| Document | What it covers |
+| --- | --- |
+| [`docs/plan/billing-platform.md`](plan/billing-platform.md) | The plan to grow DjangoERP's order-to-cash into a complete billing platform: quotes, subscriptions, invoices with tax and credit notes, payments through pluggable processors, collections, revenue recognition, bank reconciliation and vendor… |
+
 ### `docs/reference/`
 
 | Document | What it covers |
