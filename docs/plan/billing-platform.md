@@ -44,7 +44,7 @@ The same platform has to plug into any tool: BASH's content platform (zer0-CMS),
 
 ## The modules
 
-New apps sit beside the existing ones and depend inward, on `journal`, `coa`, `partners`, `products` and `invoices`, never the other way round.
+New apps sit beside the existing ones and depend inward, on `journal`, `coa`, `partners`, `products` and `invoices`, never the other way round. Three inner dependencies are allowed and stay narrow: `journal.post_entry` asks `periods` whether a date is locked (phase 0 adds a small lock-date check the journal calls, so `periods` holds the data and `journal` holds the hook); invoice tax lines and posting read `tax` codes through a resolver the invoice service is given; and `invoices` writes its outbox events in its own transaction into a table `integrations` delivers, so `integrations` reads the outbox and `invoices` never imports it.
 
 | App | Owns | Posts |
 |---|---|---|
@@ -87,15 +87,16 @@ These rows extend [ARCHITECTURE.md § GL posting matrix](../ARCHITECTURE.md#gl-p
 | Invoice with tax | Partner receivable (total) | Revenue (net, per line); Sales tax payable (tax, per code) | `invoices.services.post_invoice` |
 | Invoice line billed ahead (annual prepayment) | Partner receivable | Deferred revenue | `invoices.services.post_invoice`, schedule created by `revrec` |
 | Monthly recognition | Deferred revenue | Revenue | `revrec.services.recognize_due`, `source_reference` per schedule line |
-| Credit note | Revenue; Sales tax payable | Partner receivable | `invoices.services.post_credit_note` |
-| Card or bank debit succeeds | Processor clearing | Partner receivable | `payments.services.record_succeeded`, `source_reference` the processor's charge id |
+| Credit note | Revenue (net); Sales tax payable. For a line billed to Deferred revenue, the unrecognized part debits Deferred revenue instead and its `revrec` schedule is cancelled or shortened | Partner receivable | `invoices.services.post_credit_note` |
+| Card or bank debit succeeds | Processor clearing | Partner receivable | `payments.services.record_succeeded`, which also creates the `invoices.Payment` row, because `post_payment` marks an invoice paid only from posted `Payment` rows; `source_reference` is namespaced, for example `stripe:charge:<id>` |
 | Processor fee | Payment processing fees (expense) | Processor clearing | `payments.services.record_fee`, from the processor's balance transaction |
 | Payout | Bank | Processor clearing | `payments.services.record_payout` |
 | Refund | Partner receivable (or a credit note first) | Processor clearing | `payments.services.refund` |
-| Dispute opened; lost | Disputed funds receivable, and its fee as expense; on loss, bad debt expense | Processor clearing; on loss, disputed funds receivable | `payments.services.record_dispute` |
+| Dispute opened; lost; won | Disputed funds receivable, and its fee as expense; on loss, bad debt expense; on a win, Processor clearing (and any returned fee) | Processor clearing; on loss, disputed funds receivable; on a win, Disputed funds receivable | `payments.services.record_dispute`, keyed per event, for example `stripe:dispute-opened:<id>`, `stripe:dispute-lost:<id>`, `stripe:dispute-won:<id>` |
 | Overpayment | Processor clearing or bank | Customer credit (a liability), applied to the next invoice | `payments.services.record_succeeded` |
-| Write-off | Bad debt expense | Partner receivable | `collections.services.write_off` (maker and checker) |
-| Vendor bill | Expense, or inventory against a receipt | Supplier payable | `payables.services.post_bill` |
+| Write-off | Bad debt expense | Partner receivable | `invoices.services.write_off` (maker and checker); `collections` calls it, so phase 0 can ship it. A write-off of an invoice with unrecognized deferred lines also debits Deferred revenue for that part and cancels its schedule |
+| Vendor bill, no receipt | Expense, or inventory | Supplier payable | `payables.services.post_bill` |
+| Vendor bill matched to a receipt | Price or tax variance only (inventory or expense, the difference between the bill and what the receipt accrued), and input tax | Supplier payable (the same difference) | `payables.services.post_bill`. `purchasing.services.receive_purchase_order` already posted Dr Inventory / Cr Supplier payable at the order price, so the bill never debits inventory again. Variance goes to the price variance account. If three-way matching later moves receipts to a goods received not invoiced accrual, the receipt posts Cr GR/IR and the bill clears it; that changes the existing posting and is listed then |
 | Bill payment | Supplier payable | Bank | `payables.services.pay_bill` |
 | Bank fee or interest on the statement | Bank fees expense, or bank | Bank, or interest income | `banking.services.post_statement_line` |
 
@@ -139,7 +140,7 @@ The event catalog starts with:
   - software;
   - contractors.
 - **Clients and prices.** Each client is a `BusinessPartner`. BASH's price book (each tier, package, setup fee and managed unit) comes from its private pricing model, entered as prices in its own deployment, never committed here.
-- **Its products ask one question.** zer0-CMS stops talking to Stripe. Its billing app subscribes to `subscription.*` and `invoice.paid` webhooks to turn a client's features on and off, and sends `usage.recorded` for reviews BASH approved, with an idempotency key per location and day. This supersedes the "Stripe is the record" choice in bash-365.com's `docs/campaigns/every-review-answered/billing.md`. That document's collections timeline, tax questions and processor fees still hold, now as `collections` policy, `tax` configuration and `payments` fees.
+- **Its products ask one question.** zer0-CMS stops talking to Stripe. Its billing app subscribes to `subscription.*` and `invoice.paid` webhooks to turn a client's features on and off, and sends `usage.recorded` for reviews BASH approved, with an idempotency key per location and day for the request, and a permanent unique business key on each usage record (location, period and review id), because request keys expire after 24 hours and a later resend or backfill must not bill twice. This supersedes the "Stripe is the record" choice in bash-365.com's `docs/campaigns/every-review-answered/billing.md`. That document's collections timeline, tax questions and processor fees still hold, now as `collections` policy, `tax` configuration and `payments` fees.
 - **Getting paid:**
   1. A quote accepted on its hosted page creates the subscription.
   2. The first invoice carries the setup fee.
@@ -173,6 +174,8 @@ The PRD requirements and feature ids are proposed, not yet entered. Each phase's
 - **Double billing or double posting.** Handled by idempotency keys on requests, `source_reference` on every posting, stored processor event ids, and billing runs that claim each period once per subscription.
 - **Posting into a closed month.** Phase 0's lock dates come first for this reason. A late webhook for a locked month posts on the first open date and says so.
 - **Card data.** Hosted pages and tokens only. Processor keys are restricted keys in the deployment's environment, never in this repository, never logged (constitution § 2).
+- **Unauthenticated hosted pages.** Quote, invoice and statement pages open by token, unlike the authenticated-by-default API. Tokens are long and random, expire, can be revoked, are rate limited, and a page that shows payment settings asks for a stronger sign-in.
+- **Outbound webhook SSRF.** Only an admin registers an endpoint; it must be HTTPS; delivery refuses private, loopback and link-local addresses and does not follow redirects to them.
 - **Webhook spoofing and replay.** Signatures checked with a timestamp window, event ids stored, the processor read back before money is recorded on a surprising event.
 - **Sales tax.** The rules move: Colorado taxes hosted software from 2027, and Denver already taxes SaaS. Rates and jurisdictions are configuration with effective dates, and BASH's accountant decides what's taxable.
 - **Scope creep.** Every phase is usable alone, and nothing in a later phase is required to close the books in an earlier one.
