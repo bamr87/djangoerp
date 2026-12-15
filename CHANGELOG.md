@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/bamr87/djangoerp/compare/v0.5.0...v0.6.0) (2026-12-15)
+
+
+### Added
+
+* **ops:** production baseline: rate limits, structured logs, proxy trust, connection reuse ([e9dfb4a](https://github.com/bamr87/djangoerp/commit/e9dfb4aca004a760368b30fb19e388d72dad9c84))
+
 ## [0.5.0](https://github.com/bamr87/djangoerp/compare/v0.4.0...v0.5.0) (2026-11-27)
 
 
