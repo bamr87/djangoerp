@@ -25,8 +25,8 @@ Paths are relative to the host (`http://localhost:8000` in development). Every `
 | GET | `/api/auth/audit-logs/` | `AuditLogViewSet.list` | `IsAuthenticated`, `IsAdmin` | API endpoint for audit logs (read-only) |
 | GET | `/api/auth/audit-logs/{pk}/` | `AuditLogViewSet.retrieve` | `IsAuthenticated`, `IsAdmin` | — |
 | GET | `/api/auth/` | `APIRootView` | `IsAuthenticated` | Provided by `rest_framework`. |
-| POST | `/api/auth/login/` | `CustomTokenObtainPairView` | public | Custom token view that uses our enhanced JWT serializer |
-| POST | `/api/auth/refresh/` | `TokenRefreshView` | public | Provided by `rest_framework_simplejwt`. |
+| POST | `/api/auth/login/` | `CustomTokenObtainPairView` | public | Sign in with a username and password; returns an access and a refresh token with the user's profile and role. |
+| POST | `/api/auth/refresh/` | `ThrottledTokenRefreshView` | public | Exchange a refresh token for a new access token. |
 
 ## `/api/coa/`
 
