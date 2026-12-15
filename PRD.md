@@ -10,11 +10,11 @@ A Django 6 + Django REST Framework ERP built outward from a double-entry account
 
 ## 1.1 Missions
 
-Django ERP's direction is to become the ultimate open home for all things enterprise resource planning — data, tools, resources and transparency, gathered in one place that anyone can inspect and reuse.
+Django ERP's direction is to become the ultimate open home for all things enterprise resource planning — a production-grade, open-source ERP that a company can run its books on, part of the bashOS ecosystem, with its data, tools, resources and transparency gathered in one place that anyone can inspect, run and reuse.
 
 1. **Provide data, tools, resources and transparency for all stakeholders, finance and operations professionals, and the general public.** Operators, accountants, developers and anyone studying how an ERP should work are first-class audiences. The aim is a shared, inspectable commons: the same ledger, the same modules, and the same API for everyone.
-2. **Grow a modular, API-first ERP outward from a double-entry accounting core, covering order-to-cash, procure-to-pay and make-to-stock, with a ledger that stays auditable.** Chart of accounts, journal entries, invoices and payments, inventory, purchasing, sales, manufacturing and MRP planning should compose as open Django apps rather than a monolith no one can read.
-3. **Keep that system open and comparable: Django and Django REST Framework, modular apps, and designs that can be studied against established open ERPs rather than locked behind a vendor.** The financial core, consolidated from earlier work, and supply-chain and planning modules informed by open-source predecessors, should remain something a practitioner can inspect, extend and teach from.
+2. **Grow a modular, API-first ERP outward from a double-entry accounting core into a system a company can close its books on: order-to-cash, procure-to-pay and make-to-stock, with controls, an auditable ledger and operations that can be observed and recovered.** Chart of accounts, journal entries, invoices and payments, inventory, purchasing, sales, manufacturing and MRP planning should compose as open Django apps rather than a monolith no one can read, and every one of them should be safe to run in production: closed periods stay closed, money going out has a second pair of eyes, and a failure leaves a trail.
+3. **Keep that system open, comparable and connected: Django and Django REST Framework, modular apps, designs that can be studied against established open ERPs, and one public contract (API, events, CLI and MCP) through which bashOS and any other tool work with it.** The financial core and the supply-chain and planning modules should remain something a practitioner can inspect, extend and teach from, and no tool, in the bashOS ecosystem or outside it, gets a private path to the books.
 
 These missions set the course; they do not claim the work is finished. They serve the PRD's scope: a Django 6 and Django REST Framework ERP built outward from a double-entry core into a modular enterprise system.
 
@@ -28,6 +28,8 @@ Feature [DJERP-009](features/features.yml) traces to requirement MR1.
 
 - Small/medium businesses or developers needing an API-first ERP backend
 - ERP consultants prototyping processes
+- Companies that run their own books on a self-hosted, open-source ERP in production; BASH Consulting is the first ([docs/plan/billing-platform.md](docs/plan/billing-platform.md))
+- Agent runtimes and tools in the bashOS ecosystem that work with the books through the public contract ([ADR 0006](docs/adr/0006-production-grade-erp-in-the-bashos-ecosystem.md))
 
 ## 3. Goals and non-goals
 
@@ -36,6 +38,7 @@ Feature [DJERP-009](features/features.yml) traces to requirement MR1.
 - Correct double-entry postings with enforced invariants
 - End-to-end O2C, P2P and make-to-stock flows
 - A documented JWT-authenticated REST API
+- Production grade by the seven bars in [docs/plan/production-grade.md](docs/plan/production-grade.md) (NFR4 to NFR10)
 
 **Non-goals**
 
@@ -119,6 +122,13 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 - NFR1: Python ≥ 3.12, Django 6.1
 - NFR2: Containerized deployment
 - NFR3: Security/compliance requirements (audit, SoD): TBD
+- NFR4: Correct and controlled books: the posting invariants are tested on PostgreSQL as well as SQLite, closed periods refuse postings, money going out above a threshold needs a second person, and master-data changes are audited (proposed — [production-grade plan](docs/plan/production-grade.md) bar 1, phases P0 and P1)
+- NFR5: Secure by default: production refuses insecure configuration, sign-in is rate-limited and sessions revocable, machine clients use scoped keys, dependencies are scanned, and vulnerabilities have a private channel with a 7-day acknowledgement (proposed — bar 2, P0 and P3; rate limits shipped in #68)
+- NFR6: Operable: structured logs correlated by request id, health, readiness and metrics endpoints, an unprivileged image published per release, and a runbook whose backup restore has been run (proposed — bar 3, P0 and P4; logs shipped in #68)
+- NFR7: Enterprise data model: several legal entities in one installation, document currencies with revaluation, tax on documents and unit conversions, each with posting rules (proposed — bar 4, P2; the multi-company model is maintainer decision D1)
+- NFR8: Integrable: a versioned OpenAPI 3 contract, idempotent writes, signed webhooks from a transactional outbox, and a CLI and MCP server over the same services (proposed — bar 5, P0 and P3)
+- NFR9: Performance targets for API latency and report generation at a stated data volume, checked by a load test before release: targets TBD (proposed — bar 6; maintainer decision D3)
+- NFR10: Adoptable: a deployment guide for an outside operator, translations, accessible daily screens and a published image (proposed — bar 7, P5)
 
 ## 6. Success metrics (proposed — not defined in sources)
 
@@ -127,7 +137,8 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 
 ## 7. Roadmap / open questions
 
-- Multi-currency, tax and localization scope: TBD
+- Multi-currency, tax and localization scope: TBD (phase P2 of [docs/plan/production-grade.md](docs/plan/production-grade.md))
+- The production-grade roadmap (P0 foundation, P1 controls, P2 enterprise data model, P3 integration, P4 operations, P5 adoption) and the six decisions it needs from the maintainer are in [docs/plan/production-grade.md](docs/plan/production-grade.md)
 
 ## 8. Links
 

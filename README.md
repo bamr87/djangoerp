@@ -1,6 +1,6 @@
 # DjangoERP
 
-> Django ERP's direction is to become the ultimate open home for all things enterprise resource planning: data, tools, resources and transparency, with a double-entry core, modular order-to-cash, procure-to-pay and make-to-stock flows, and an inspectable API for everyone ([constitution](docs/constitution.md) §1).
+> Django ERP's direction is to become the ultimate open home for all things enterprise resource planning: a production-grade, open-source ERP that a company can run its books on, part of the bashOS ecosystem, with a double-entry core, modular order-to-cash, procure-to-pay and make-to-stock flows, and one inspectable contract for everyone ([constitution](docs/constitution.md) §1).
 
 [![CI](https://github.com/bamr87/djangoerp/actions/workflows/ci.yml/badge.svg)](https://github.com/bamr87/djangoerp/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/bamr87/djangoerp)](LICENSE)
 
@@ -116,6 +116,8 @@ Probes and tracing headers follow the fleet's backend standard ([hub `specs/BACK
 5. **Future** — manufacturing depth (routings/work centers, WIP staging, reservations), vendor-bill three-way match, UoM conversions, lot/serial tracking, HR/payroll — see the deliberate-exclusions list in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 `amrs-project`, `afms`, and `amrs-django` remain in place with pointers back to this repo; nothing has been deleted from them.
+
+The road from here to a production-grade ERP that a company can run its books on, in the bashOS ecosystem, is [docs/plan/production-grade.md](docs/plan/production-grade.md): the bar, the measured gap, six phases and the decisions they need.
 
 ## Documentation
 
