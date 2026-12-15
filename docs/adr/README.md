@@ -19,3 +19,4 @@ This directory records decisions for djangoerp that are hard to reverse: the sta
 | 0003 | [An agent simulation sandbox that drives the ERP through its services](0003-agent-simulation-sandbox.md) | proposed |
 | 0004 | [One registry-driven workspace shell for every module](0004-registry-driven-workspace-shell.md) | proposed |
 | 0005 | [Billing keeps the record; payment processors only move money](0005-billing-keeps-the-record.md) | proposed |
+| 0006 | [A production-grade ERP in the bashOS ecosystem, reached only through its public contract](0006-production-grade-erp-in-the-bashos-ecosystem.md) | proposed |
