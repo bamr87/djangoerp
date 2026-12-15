@@ -1,5 +1,5 @@
 # =============================================================================
-# features/features.yml — THE FEATURE INDEX for bamr87/djangoerp
+# features/features.yml — THE FEATURE INDEX for bash-365/djangoerp
 # =============================================================================
 # kit: verify v0.1.0 · governance v0.1.0 (bamr87/bamr87 templates/verify/, templates/governance/)
 #
@@ -14,7 +14,7 @@
 # Schema: features/v1 (field reference: bamr87/bamr87 templates/verify/features.template.yml)
 # =============================================================================
 schema: features/v1
-repo: bamr87/djangoerp
+repo: bash-365/djangoerp
 
 features:
   - id: DJERP-001
@@ -88,7 +88,7 @@ features:
     prd: [FR4]
     surface: api
     link: "journal/models.py"
-    docs: "https://github.com/bamr87/djangoerp/issues/45"
+    docs: "https://github.com/bash-365/djangoerp/issues/45"
   - id: DJERP-009
     title: "Constitution missions"
     description: "One direction statement and exactly three numbered missions in constitution §1, with matching README and AGENTS.md taglines linked to that section."

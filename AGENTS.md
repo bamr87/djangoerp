@@ -89,7 +89,7 @@ Each app owns `models.py`, `migrations/`, `tests.py` and usually `serializers.py
 ## Conventions
 
 - **Backlog of record:** GitHub Issues with the fleet labels. Pick up issues labelled `agent:ready`; never touch `agent:hold` or `human-review`.
-- **Definition of Done:** the fleet default pull request template (inherited; none here) plus the done-criteria above.
+- **Definition of Done:** [`.github/pull_request_template.md`](.github/pull_request_template.md): the fleet block (byte-identical to the hub's community kit) plus the done-criteria above. It is a copy because `bash-365/.github` carries no default to inherit; so are `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`.
 - **Decisions:** ADRs in `docs/adr/NNNN-slug.md`, indexed in `docs/adr/README.md` (0002 absorption costing, 0003 the agent sandbox, 0004 the workspace shell). Add one for anything hard to reverse.
 - **Commits:** Conventional Commits (`feat fix docs style refactor test chore perf ci build`). The PR title is the squash subject.
 - **Branches:** `feature/`, `fix/`, `docs/`, `refactor/`, `test/` or `chore/` off `main`; open a PR.
@@ -143,7 +143,7 @@ Hard-won in `amrs-project`; never regress them (`amrs-django`'s `reports/generat
 
 ## Fleet context
 
-One of ~40 repos managed by the [bamr87/bamr87 dash](https://github.com/bamr87/bamr87) (registry: `_data/projects.yml`; standards: `specs/`). It is vendored there as a git submodule: commit and push here first; the hub only bumps its pointer afterwards. Shared CI, release, schema and agent kits are seeded from the hub's `templates/`; prefer adopting them over hand-rolling equivalents. `amrs-project`, `afms` and `amrs-django` are the repos the financial core came from; see each one's own agent file for what still lives there.
+Lives in the [`bash-365`](https://github.com/bash-365) organization (BASH Consulting), beside [bashOS](https://github.com/bash-365/bashos). It is one of ~40 repos managed by the [bamr87/bamr87 dash](https://github.com/bamr87/bamr87), which lists `bash-365` among its owners (hub ADR 0011; registry: `_data/projects.yml`; standards: `docs/specs/`). It is vendored there as a git submodule: commit and push here first; the hub only bumps its pointer afterwards. Shared CI, release, schema and agent kits are seeded from the hub's `templates/`; prefer adopting them over hand-rolling equivalents. `amrs-project`, `afms` and `amrs-django` are the repos the financial core came from; see each one's own agent file for what still lives there.
 
 ## Standard deviations
 

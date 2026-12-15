@@ -68,7 +68,7 @@ class FeedbackWidgetTests(TestCase):
     def test_widget_files_reports_against_this_repo(self):
         html = self.home_html()
         self.assertIn('<fleet-feedback', html)
-        self.assertIn('repo="bamr87/djangoerp"', html)
+        self.assertIn('repo="bash-365/djangoerp"', html)
         self.assertIn('branch="main"', html)
         self.assertIn('app-version="%s"' % settings.APP_VERSION, html)
         self.assertIn('<script src="/static/js/fleet-feedback.js" defer></script>', html)
@@ -111,7 +111,7 @@ class AssistPanelTests(TestCase):
         self.assertEqual(html.count('<fleet-assist'), 1)
         tag = re.search(r'<fleet-assist\b[^>]*>', html).group(0)
         for attribute in (
-            'repo="bamr87/djangoerp"',
+            'repo="bash-365/djangoerp"',
             'branch="main"',
             'route="company:home"',
             'framework="django"',

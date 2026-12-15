@@ -2,7 +2,7 @@
 
 > Product requirements for DjangoERP — the problem, target users, goals, current features and open questions — with anything the sources do not state marked TBD.
 
-Derived from the README, agent docs, config and code in [`bamr87/djangoerp`](https://github.com/bamr87/djangoerp). Anything not stated in those sources is marked **TBD**; success metrics are proposals. Open work is tracked in [GitHub Issues](https://github.com/bamr87/djangoerp/issues), the backlog of record.
+Derived from the README, agent docs, config and code in [`bash-365/djangoerp`](https://github.com/bash-365/djangoerp). Anything not stated in those sources is marked **TBD**; success metrics are proposals. Open work is tracked in [GitHub Issues](https://github.com/bash-365/djangoerp/issues), the backlog of record.
 
 ## 1. Overview / problem
 
@@ -65,7 +65,7 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 | [DJERP-005](features/features.yml) | Swagger/ReDoc API docs | shipped | [`djangoerp/urls.py`](djangoerp/urls.py) · [`README.md`](README.md) | TBD |
 | [DJERP-006](features/features.yml) | Docker / docker-compose with PostgreSQL | shipped | [`docker-compose.yml`](docker-compose.yml) · [`README.md`](README.md) | TBD |
 | [DJERP-007](features/features.yml) | Reversing entries for posted journal entries | shipped | [`journal/services.py`](journal/services.py) · [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | FR3 |
-| [DJERP-008](features/features.yml) | Fiscal periods, lock dates and period-close entry | planned | [`journal/models.py`](journal/models.py) · [docs](https://github.com/bamr87/djangoerp/issues/45) | FR4 |
+| [DJERP-008](features/features.yml) | Fiscal periods, lock dates and period-close entry | planned | [`journal/models.py`](journal/models.py) · [docs](https://github.com/bash-365/djangoerp/issues/45) | FR4 |
 | [DJERP-009](features/features.yml) | Constitution missions | planned | [`docs/constitution.md`](docs/constitution.md) · [`PRD.md`](PRD.md) | MR1 |
 | [DJERP-010](features/features.yml) | Landing page with setup steps, API map and feedback widget | shipped | route `/` · [`README.md`](README.md) | TBD |
 | [DJERP-011](features/features.yml) | Agent simulation sandbox | shipped | [`simulation/engine.py`](simulation/engine.py) · [`simulation/README.md`](simulation/README.md) | FR5, FR6 |
@@ -102,8 +102,8 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 
 - FR1: Every business document posts balanced journal entries per the posting matrix (docs/ARCHITECTURE.md)
 - FR2: API authenticated via JWT
-- FR3: Posted journal entries can be corrected by a reversing entry that is idempotent, linked to the original and audit-logged (shipped — `POST /api/journal/entries/{id}/reverse/`, [#44](https://github.com/bamr87/djangoerp/issues/44), DJERP-007)
-- FR4: Fiscal periods and a lock date block postings into closed periods, and period close posts P&L to retained earnings (planned — [#45](https://github.com/bamr87/djangoerp/issues/45), DJERP-008)
+- FR3: Posted journal entries can be corrected by a reversing entry that is idempotent, linked to the original and audit-logged (shipped — `POST /api/journal/entries/{id}/reverse/`, [#44](https://github.com/bash-365/djangoerp/issues/44), DJERP-007)
+- FR4: Fiscal periods and a lock date block postings into closed periods, and period close posts P&L to retained earnings (planned — [#45](https://github.com/bash-365/djangoerp/issues/45), DJERP-008)
 - FR5: A sandbox simulation advances a time-stepped economy whose agents — market, customers, suppliers, managers, line crews, machines, maintenance and the controller — act only through the ERP's services, and only on a database flagged as a sandbox (DJERP-011)
 - FR6: Every simulated tick leaves the trial balance and balance sheet balanced and the stock, receivables, payables and fixed-asset subledgers reconciled with the GL; a tick that unbalances the books is rolled back and halts the scenario (DJERP-011)
 - FR7: Agents can be driven by a small Claude model whose decisions are bounded, clamped and audited, with a heuristic fallback when the model is unavailable or answers invalidly, and every call's cost posted to the ledger (DJERP-012)
