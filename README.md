@@ -73,6 +73,19 @@ Published ports bind to `127.0.0.1`. The port map, the in-container test loop, a
 
 `DJANGO_SETTINGS_MODULE=djangoerp.settings.prod` (the image's `prod` target) adds HSTS, an HTTPS redirect and secure cookies, and refuses to start without a real `SECRET_KEY`: unset, empty or `django-insecure…` raises `ImproperlyConfigured`, because the key signs sessions, password-reset links and every JWT. Generate one with `python3 -c "import secrets; print(secrets.token_urlsafe(50))"` (django-environ reads a value that starts with `$` as the name of another variable, so avoid keys that do). With a real key, `python manage.py check --deploy --fail-level WARNING` reports no issues, and `core/test_prod_settings.py` keeps both rules under test.
 
+Production also turns on what Django's deployment check does not cover. Every variable is optional and documented in [`.env.example`](.env.example):
+
+| Concern | Production default | Variables |
+| --- | --- | --- |
+| Rate limits (429 with `Retry-After`) | 60/min per anonymous address, 1200/min per user, 20/min per address for sign-in and token refresh together | `API_THROTTLE_ANON`, `API_THROTTLE_USER`, `API_THROTTLE_AUTH` |
+| Shared cache (rate-limit counters) | per-process memory: set a Redis URL when running more than one worker | `CACHE_URL` |
+| Reverse proxy | trust no `X-Forwarded-*` header | `TRUSTED_PROXY_COUNT` (the number of proxies in front; it enables `X-Forwarded-Proto` for HTTPS and picks the client address rate limits key on) |
+| Logs | one JSON object per line on stdout, with the `X-Request-Id` of the request that wrote it; 500s include their traceback | `LOG_FORMAT` (`json` or `text`), `LOG_LEVEL`, `LOG_LEVEL_SQL` |
+| Database connections | reused for 60 s, checked before reuse | `DB_CONN_MAX_AGE` |
+| Cross-origin forms | none | `CSRF_TRUSTED_ORIGINS` |
+
+Development and tests run unthrottled with plain-text logs. `manage.py test` keeps the console quiet; `TEST_LOG_LEVEL=INFO python manage.py test` shows the logs.
+
 ### See the whole ERP loop run
 
 `python manage.py demo_erp` builds a demo company (chart of accounts, GL mappings, partners, warehouse, a make/buy product structure with a BOM), then runs the full loop through the same services the API uses: sales order → MRP run → planned orders (pegged, lead-time offset) → purchase order + work order → goods receipt → production at rolled-up cost → shipment → customer invoice → payment → supplier settlement → trial balance / balance sheet / income statement. It exits non-zero if the books don't balance. The same flow is pinned with exact numbers in `core/tests.py::EndToEndERPFlowTests`.

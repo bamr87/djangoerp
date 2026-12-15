@@ -1,7 +1,8 @@
 from django.contrib.auth.models import User
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, permissions, viewsets
-from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from .models import AuditLog, UserRole
 from .permissions import IsAdmin, IsAdminOrSelf
@@ -10,9 +11,24 @@ from .serializers import AuditLogSerializer, CustomTokenObtainPairSerializer, Us
 
 class CustomTokenObtainPairView(TokenObtainPairView):
     """
-    Custom token view that uses our enhanced JWT serializer
+    Sign in with a username and password; returns an access and a refresh token with the user's profile and role.
+
+    Rate-limited per client address under the `auth` scope (`API_THROTTLE_AUTH`), so passwords cannot be guessed at
+    the speed of the network.
     """
     serializer_class = CustomTokenObtainPairSerializer
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
+
+
+class ThrottledTokenRefreshView(TokenRefreshView):
+    """
+    Exchange a refresh token for a new access token.
+
+    Rate-limited per client address under the `auth` scope (`API_THROTTLE_AUTH`), like sign-in.
+    """
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
 
 
 class UserViewSet(viewsets.ModelViewSet):
