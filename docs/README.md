@@ -14,7 +14,10 @@ Start with the [root README](../README.md) for setup and the ERP loop, and [AGEN
 | Document | What it covers |
 | --- | --- |
 | [`AGENTS.md`](../AGENTS.md) | Django ERP's direction is to become the ultimate open home for all things enterprise resource planning: a production-grade, open-source ERP that a company can run its books on, part of the bashOS ecosystem, with a double-entry core… |
+| [`CONTRIBUTING.md`](../CONTRIBUTING.md) | How to pick up work, branch, commit, test and open a pull request in DjangoERP, and the ledger rules a change must not break. |
 | [`CHANGELOG.md`](../CHANGELOG.md) | Release history: the notable changes in each version, newest first. |
+| [`SECURITY.md`](../SECURITY.md) | How to report a vulnerability in DjangoERP, which versions get fixes, and which parts of an ERP that keeps a company's books are in scope. |
+| [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md) | The standard of behavior expected from everyone who takes part in DjangoERP, and where to report a breach. |
 | [`PRD.md`](../PRD.md) | Product requirements for DjangoERP — the problem, target users, goals, current features and open questions — with anything the sources do not state marked TBD. |
 
 ### `docs/`

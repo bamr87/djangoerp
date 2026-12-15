@@ -2,7 +2,7 @@
 
 > Django ERP's direction is to become the ultimate open home for all things enterprise resource planning: a production-grade, open-source ERP that a company can run its books on, part of the bashOS ecosystem, with a double-entry core, modular order-to-cash, procure-to-pay and make-to-stock flows, and one inspectable contract for everyone ([constitution](docs/constitution.md) §1).
 
-[![CI](https://github.com/bamr87/djangoerp/actions/workflows/ci.yml/badge.svg)](https://github.com/bamr87/djangoerp/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/bamr87/djangoerp)](LICENSE)
+[![CI](https://github.com/bash-365/djangoerp/actions/workflows/ci.yml/badge.svg)](https://github.com/bash-365/djangoerp/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/bash-365/djangoerp)](LICENSE)
 
 ## Overview
 
@@ -22,7 +22,7 @@ The financial core was consolidated from [`amrs-project`](https://github.com/bam
 
 ## Quick start
 
-From a clone of [bamr87/djangoerp](https://github.com/bamr87/djangoerp), with Python 3.12+:
+From a clone of [bash-365/djangoerp](https://github.com/bash-365/djangoerp), with Python 3.12+:
 
 ```bash
 # install
@@ -168,11 +168,11 @@ A change to what a visitor sees is verified the fleet way ([hub docs/VERIFICATIO
 
 ## Contributing
 
-Contributions are welcome via pull request. Use [Conventional Commits](https://www.conventionalcommits.org/) and keep the CI checks green. The fleet-wide workflow is described in the hub's [CONTRIBUTING.md](https://github.com/bamr87/bamr87/blob/main/CONTRIBUTING.md). AI agents should start with [AGENTS.md](AGENTS.md).
+Contributions are welcome via pull request: [CONTRIBUTING.md](CONTRIBUTING.md) covers picking up work, Conventional Commits and the gates a change must pass, and AI agents start with [AGENTS.md](AGENTS.md). Report vulnerabilities privately as [SECURITY.md](SECURITY.md) describes; participation follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Changelog
 
-Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md); the full record is in the [commit history](https://github.com/bamr87/djangoerp/commits/main).
+Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md); the full record is in the [commit history](https://github.com/bash-365/djangoerp/commits/main).
 
 ## License
 

@@ -90,7 +90,7 @@ BUILT_AT = env.str('BUILT_AT', default='') or None
 # The fleet "Improve this page" widget (templates/includes/fleet-feedback.html) files issues against this repo and
 # branch; company.context_processors.fleet hands both, with APP_VERSION, to every template. The fleet assistant
 # panel (templates/includes/fleet-assist.html) reads the same three and is on only under DEBUG.
-FLEET_REPO = 'bamr87/djangoerp'
+FLEET_REPO = 'bash-365/djangoerp'
 FLEET_BRANCH = env('FLEET_BRANCH', default='main')
 
 ROOT_URLCONF = 'djangoerp.urls'
