@@ -6,6 +6,7 @@ DJANGO_SETTINGS_MODULE=djangoerp.settings.prod. Every variable the outcome depen
 settings also read the repo's .env for any variable the environment leaves unset.
 """
 
+import json
 import os
 import secrets
 import subprocess
@@ -55,3 +56,71 @@ class ProdSettingsTests(SimpleTestCase):
         result = run_prod(command, SECRET_KEY=secrets.token_urlsafe(50))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('System check identified no issues', result.stdout)
+
+
+# Prints the production values these tests pin, as JSON, from a fresh interpreter under prod settings.
+SHOW_PROD_VALUES = (
+    SETUP_WITHOUT_DOTENV + '; import json; from django.conf import settings as s; '
+    'print(json.dumps({'
+    '"rates": s.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"], '
+    '"num_proxies": s.REST_FRAMEWORK["NUM_PROXIES"], '
+    '"proxy_ssl_header": getattr(s, "SECURE_PROXY_SSL_HEADER", None), '
+    '"conn_max_age": s.DATABASES["default"]["CONN_MAX_AGE"], '
+    '"conn_health_checks": s.DATABASES["default"]["CONN_HEALTH_CHECKS"], '
+    '"formatter": s.LOGGING["handlers"]["stdout"]["formatter"], '
+    '"cache": s.CACHES["default"]["BACKEND"]}))'
+)
+
+
+# The variables the baseline reads. Each case starts with all of them unset, so the prod defaults apply unless it
+# sets one.
+BASELINE_VARIABLES = (
+    'TRUSTED_PROXY_COUNT', 'LOG_FORMAT', 'CACHE_URL', 'DB_CONN_MAX_AGE',
+    'API_THROTTLE_ANON', 'API_THROTTLE_USER', 'API_THROTTLE_AUTH',
+)
+
+
+class ProdBaselineTests(SimpleTestCase):
+    """The production baseline: rate limits, connection reuse, JSON logs, and no forwarding header trusted unasked."""
+
+    def prod_values(self, **env):
+        environment = {k: v for k, v in os.environ.items() if k != 'SECRET_KEY' and k not in BASELINE_VARIABLES}
+        environment |= {
+            'DJANGO_SETTINGS_MODULE': 'djangoerp.settings.prod',
+            'DATABASE_URL': 'sqlite:///:memory:',
+            'ALLOWED_HOSTS': 'erp.example.com',
+            'SECRET_KEY': secrets.token_urlsafe(50),
+            **env,
+        }
+        result = subprocess.run(
+            [sys.executable, '-c', SHOW_PROD_VALUES], cwd=ROOT, env=environment, capture_output=True, text=True,
+            timeout=120,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout.strip().splitlines()[-1])
+
+    def test_production_turns_rate_limits_on_and_reuses_connections(self):
+        values = self.prod_values()
+        self.assertEqual(values['rates'], {'anon': '60/minute', 'user': '1200/minute', 'auth': '20/minute'})
+        self.assertEqual(values['conn_max_age'], 60)
+        self.assertIs(values['conn_health_checks'], True)
+        self.assertEqual(values['formatter'], 'json')
+
+    def test_no_forwarding_header_is_trusted_by_default(self):
+        values = self.prod_values()
+        self.assertEqual(values['num_proxies'], 0)
+        self.assertIsNone(values['proxy_ssl_header'])
+
+    def test_a_declared_proxy_is_trusted_for_https_and_the_client_address(self):
+        values = self.prod_values(TRUSTED_PROXY_COUNT='1')
+        self.assertEqual(values['num_proxies'], 1)
+        self.assertEqual(values['proxy_ssl_header'], ['HTTP_X_FORWARDED_PROTO', 'https'])
+
+    def test_rates_connection_age_log_format_and_cache_follow_the_environment(self):
+        values = self.prod_values(
+            API_THROTTLE_AUTH='5/minute', DB_CONN_MAX_AGE='0', LOG_FORMAT='text', CACHE_URL='redis://cache:6379/1'
+        )
+        self.assertEqual(values['rates']['auth'], '5/minute')
+        self.assertEqual(values['conn_max_age'], 0)
+        self.assertEqual(values['formatter'], 'text')
+        self.assertEqual(values['cache'], 'django.core.cache.backends.redis.RedisCache')

@@ -8,15 +8,15 @@
 
 ## 1. Missions
 
-Django ERP's direction is to become the ultimate open home for all things enterprise resource planning — data, tools, resources and transparency, gathered in one place that anyone can inspect and reuse.
+Django ERP's direction is to become the ultimate open home for all things enterprise resource planning — a production-grade, open-source ERP that a company can run its books on, part of the bashOS ecosystem, with its data, tools, resources and transparency gathered in one place that anyone can inspect, run and reuse.
 
 1. **Provide data, tools, resources and transparency for all stakeholders, finance and operations professionals, and the general public.** Operators, accountants, developers and anyone studying how an ERP should work are first-class audiences. The aim is a shared, inspectable commons: the same ledger, the same modules, and the same API for everyone.
-2. **Grow a modular, API-first ERP outward from a double-entry accounting core, covering order-to-cash, procure-to-pay and make-to-stock, with a ledger that stays auditable.** Chart of accounts, journal entries, invoices and payments, inventory, purchasing, sales, manufacturing and MRP planning should compose as open Django apps rather than a monolith no one can read.
-3. **Keep that system open and comparable: Django and Django REST Framework, modular apps, and designs that can be studied against established open ERPs rather than locked behind a vendor.** The financial core, consolidated from earlier work, and supply-chain and planning modules informed by open-source predecessors, should remain something a practitioner can inspect, extend and teach from.
+2. **Grow a modular, API-first ERP outward from a double-entry accounting core into a system a company can close its books on: order-to-cash, procure-to-pay and make-to-stock, with controls, an auditable ledger and operations that can be observed and recovered.** Chart of accounts, journal entries, invoices and payments, inventory, purchasing, sales, manufacturing and MRP planning should compose as open Django apps rather than a monolith no one can read, and every one of them should be safe to run in production: closed periods stay closed, money going out has a second pair of eyes, and a failure leaves a trail.
+3. **Keep that system open, comparable and connected: Django and Django REST Framework, modular apps, designs that can be studied against established open ERPs, and one public contract (API, events, CLI and MCP) through which bashOS and any other tool work with it.** The financial core and the supply-chain and planning modules should remain something a practitioner can inspect, extend and teach from, and no tool, in the bashOS ecosystem or outside it, gets a private path to the books.
 
 These missions set the course; they do not claim the work is finished. They serve the PRD's scope: a Django 6 and Django REST Framework ERP built outward from a double-entry core into a modular enterprise system.
 
-_Source: [PRD.md](../PRD.md) §1.1._
+_Source: [PRD.md](../PRD.md) §1.1; amended by [0003](amendments/0003-production-grade-direction.md) (proposed)._
 
 ## 2. Invariants (non-negotiable)
 

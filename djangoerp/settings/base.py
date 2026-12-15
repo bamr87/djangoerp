@@ -17,6 +17,18 @@ DEBUG = False
 
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
 
+# Origins allowed to send unsafe requests (forms, the admin) when they differ from the request's own host, for example
+# an admin reached through a separate HTTPS hostname. Full origins: https://erp.example.com.
+CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=[])
+
+# How many reverse proxies (a load balancer, nginx, a platform router) sit in front of the app and append to
+# X-Forwarded-For. 0, the default, trusts no forwarding header: the client address is REMOTE_ADDR and HTTPS is what the
+# connection itself says. Set it to the real count behind a TLS-terminating proxy, and only then: a header the app
+# trusts but no proxy overwrites is one any client can forge, which would let it dodge per-client rate limits.
+TRUSTED_PROXY_COUNT = env.int('TRUSTED_PROXY_COUNT', default=0)
+if TRUSTED_PROXY_COUNT:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -68,7 +80,7 @@ MIDDLEWARE = [
 
 # Served by /health/ and /version. release-please rewrites it in each release PR (release-please-config.json
 # extra-files), so the running version cannot drift from the release tag.
-APP_VERSION = '0.5.0'  # x-release-please-version
+APP_VERSION = '0.6.0'  # x-release-please-version
 
 # Build identity for /version (UPS-BE-11). The prod image build sets both (Dockerfile build args); when they are
 # unset, /version reports null rather than a guess.
@@ -105,6 +117,12 @@ WSGI_APPLICATION = 'djangoerp.wsgi.application'
 
 DATABASES = {
     'default': env.db('DATABASE_URL', default='sqlite:///db.sqlite3')
+}
+
+# Per-process memory unless CACHE_URL names a shared cache. Production should share one (redis://host:6379/1): rate
+# limits count requests in the cache, and with a per-process cache each worker keeps its own count.
+CACHES = {
+    'default': env.cache('CACHE_URL', default='locmemcache://'),
 }
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -145,6 +163,23 @@ REST_FRAMEWORK = {
     ],
     # DRF's handler plus a 409 for a delete a PROTECT/RESTRICT foreign key refuses (else a 500).
     'EXCEPTION_HANDLER': 'core.exceptions.exception_handler',
+    # Rate limits, answered with 429 and Retry-After. Anonymous requests count per client address, signed-in ones per
+    # user, and sign-in and token refresh (scope `auth`, accounts/views.py) per address on their own budget. A rate of
+    # None switches a scope off: that is the default here, so development and the test suite run unthrottled, and
+    # settings/prod.py sets real rates. Each variable takes DRF's `<n>/<second|minute|hour|day>`.
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': env('API_THROTTLE_ANON', default=None),
+        'user': env('API_THROTTLE_USER', default=None),
+        'auth': env('API_THROTTLE_AUTH', default=None),
+    },
+    # The client address rate limits key on. DRF's own default (None) takes the whole X-Forwarded-For header, which
+    # the client controls; pinning it to TRUSTED_PROXY_COUNT reads REMOTE_ADDR, or the address the nearest trusted
+    # proxy recorded.
+    'NUM_PROXIES': TRUSTED_PROXY_COUNT,
 }
 
 # JWT
@@ -173,6 +208,42 @@ SWAGGER_SETTINGS = {
     # (company.views.API_AREAS).
     'DEEP_LINKING': True,
 }
+
+# Logging. Everything goes to stdout, where a container platform or systemd collects it, at LOG_LEVEL. LOG_FORMAT
+# `json` writes one object per line (core.logging.JsonFormatter), `text` a readable line; settings/prod.py defaults to
+# json. Both carry the request's X-Request-Id. Django's default configuration printed nothing at all once DEBUG was off
+# and ADMINS was empty, so a 500's traceback was lost; django.request errors now reach the same handler.
+LOG_LEVEL = env('LOG_LEVEL', default='INFO').upper()
+LOG_FORMAT = env('LOG_FORMAT', default='text')
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'filters': {
+        'request_id': {'()': 'core.logging.RequestIdFilter'},
+    },
+    'formatters': {
+        'json': {'()': 'core.logging.JsonFormatter'},
+        'text': {'format': '%(asctime)s %(levelname)s %(name)s [%(request_id)s] %(message)s'},
+    },
+    'handlers': {
+        'stdout': {
+            'class': 'logging.StreamHandler',
+            'stream': 'ext://sys.stdout',
+            'filters': ['request_id'],
+            'formatter': 'json' if LOG_FORMAT == 'json' else 'text',
+        },
+    },
+    'root': {'handlers': ['stdout'], 'level': LOG_LEVEL},
+    'loggers': {
+        # Django's own loggers propagate to root; django.server (runserver's access lines) keeps its own handler.
+        'django': {'level': LOG_LEVEL},
+        # One line per query at DEBUG would drown everything else; raise it explicitly to see SQL.
+        'django.db.backends': {'level': env('LOG_LEVEL_SQL', default='INFO').upper()},
+    },
+}
+
+# `manage.py test` keeps the console quiet unless TEST_LOG_LEVEL asks for logs (core/test_runner.py).
+TEST_RUNNER = 'core.test_runner.QuietLogsRunner'
 
 # Celery
 CELERY_BROKER_URL = env('REDIS_URL', default='redis://localhost:6379/0')

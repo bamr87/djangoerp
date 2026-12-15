@@ -13,3 +13,4 @@ The append-only log of changes to [the constitution](../constitution.md). Proces
 | --- | --- | --- | --- |
 | [0001](0001-ratify-constitution.md) | Ratify the constitution | ratified on merge | whole constitution |
 | [0002](0002-mission-statement.md) | Missions | proposed | constitution §1; PRD §1.1; feature DJERP-009 |
+| [0003](0003-production-grade-direction.md) | Production grade, open source, part of the bashOS ecosystem | proposed | constitution §1; PRD §1.1, §2, §3, NFR4–NFR10; feature DJERP-009 |

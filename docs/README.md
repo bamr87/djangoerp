@@ -13,7 +13,7 @@ Start with the [root README](../README.md) for setup and the ERP loop, and [AGEN
 
 | Document | What it covers |
 | --- | --- |
-| [`AGENTS.md`](../AGENTS.md) | Django ERP's direction is to become the ultimate open home for all things enterprise resource planning: data, tools, resources and transparency, with a double-entry core, modular order-to-cash, procure-to-pay and make-to-stock flows, and… |
+| [`AGENTS.md`](../AGENTS.md) | Django ERP's direction is to become the ultimate open home for all things enterprise resource planning: a production-grade, open-source ERP that a company can run its books on, part of the bashOS ecosystem, with a double-entry core… |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | How to pick up work, branch, commit, test and open a pull request in DjangoERP, and the ledger rules a change must not break. |
 | [`CHANGELOG.md`](../CHANGELOG.md) | Release history: the notable changes in each version, newest first. |
 | [`SECURITY.md`](../SECURITY.md) | How to report a vulnerability in DjangoERP, which versions get fixes, and which parts of an ERP that keeps a company's books are in scope. |
@@ -35,6 +35,7 @@ Start with the [root README](../README.md) for setup and the ERP loop, and [AGEN
 | Document | What it covers |
 | --- | --- |
 | [`docs/plan/billing-platform.md`](plan/billing-platform.md) | The plan to grow DjangoERP's order-to-cash into a complete billing platform: quotes, subscriptions, invoices with tax and credit notes, payments through pluggable processors, collections, revenue recognition, bank reconciliation and vendor… |
+| [`docs/plan/production-grade.md`](plan/production-grade.md) | The plan to take DjangoERP from a correct, well-tested prototype to a production-grade, self-hostable open-source ERP that a company can run its books on: the bar it must meet, where it stands against that bar today (measured), the phases… |
 
 ### `docs/reference/`
 
